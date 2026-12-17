@@ -3,6 +3,9 @@ all-features = true
 
 [advisories]
 version = 2
+ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained with no maintained upgrade to move to, and vtui depends on it too" },
+]
 
 [licenses]
 version = 2
