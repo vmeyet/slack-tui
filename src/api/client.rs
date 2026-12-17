@@ -34,6 +34,9 @@ fn hint(code: &str) -> &'static str {
         "invalid_auth" | "not_authed" | "token_revoked" | "token_expired" => " (session expired? run `slack login`)",
         "channel_not_found" => " (check the name, or are you a member?)",
         "ratelimited" => " (slow down a little)",
+        "dbsc_cookie_invalid" => {
+            " (Chromium-based browsers bind this cookie to the browser: copy the `d` cookie from Safari or Firefox, then run `pbpaste | slack login <workspace> --cookie -`)"
+        }
         _ => "",
     }
 }
@@ -449,6 +452,7 @@ mod tests {
         assert_eq!(message("token_expired"), "m failed: token_expired (session expired? run `slack login`)");
         assert_eq!(message("channel_not_found"), "m failed: channel_not_found (check the name, or are you a member?)");
         assert_eq!(message("ratelimited"), "m failed: ratelimited (slow down a little)");
+        assert!(message("dbsc_cookie_invalid").contains("copy the `d` cookie from Safari or Firefox"));
         assert_eq!(message("other"), "m failed: other");
     }
 

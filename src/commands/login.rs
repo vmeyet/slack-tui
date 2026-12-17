@@ -13,7 +13,7 @@ use std::time::Duration;
 pub async fn run(args: LoginArgs, json: bool) -> Result<()> {
     let theme = Theme::detect();
     let workspace = args.workspace.as_deref().map(normalize_domain).transpose()?;
-    let cookie = args.cookie.as_deref().map(super::read_input).transpose()?.map(|c| c.trim().to_owned());
+    let cookie = args.cookie.as_deref().map(read_cookie).transpose()?;
     let options = LoginOptions {
         workspace,
         browser: args.browser,
@@ -60,6 +60,13 @@ pub async fn logout(workspace: Option<String>) -> Result<()> {
     Ok(())
 }
 
+/// The `d` cookie behind `--cookie`: the value itself, `-` for stdin, or a file holding it.
+/// A copied cookie often carries line breaks, which no header value accepts.
+fn read_cookie(spec: &str) -> Result<String> {
+    let raw = if spec.starts_with("xoxd-") { spec.to_owned() } else { super::read_input(spec)? };
+    Ok(raw.split_whitespace().collect())
+}
+
 fn normalize_domain(input: &str) -> Result<String> {
     let s = input.trim().trim_start_matches("https://").trim_start_matches("http://");
     let domain = s.split('/').next().unwrap_or("").trim_end_matches(".slack.com").to_lowercase();
@@ -81,5 +88,22 @@ mod tests {
         assert_eq!(normalize_domain("https://acme.slack.com/archives/C1").unwrap(), "acme");
         assert!(normalize_domain("").is_err());
         assert!(normalize_domain("bad domain").is_err());
+    }
+
+    #[test]
+    fn a_cookie_value_is_taken_as_is() {
+        assert_eq!(read_cookie("xoxd-abc%2Fdef").unwrap(), "xoxd-abc%2Fdef");
+    }
+
+    #[test]
+    fn a_cookie_loses_every_whitespace() {
+        assert_eq!(read_cookie("xoxd-ab\n cd\r\n\tef ").unwrap(), "xoxd-abcdef");
+    }
+
+    #[test]
+    fn a_cookie_spec_that_is_not_a_value_is_read_as_a_file() {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(file.path(), "xoxd-from\nfile\n").unwrap();
+        assert_eq!(read_cookie(&file.path().display().to_string()).unwrap(), "xoxd-fromfile");
     }
 }

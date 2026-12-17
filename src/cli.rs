@@ -87,8 +87,9 @@ pub struct LoginArgs {
     /// Run the browser without a window (only useful with an already logged-in --profile).
     #[arg(long, requires = "profile")]
     pub headless: bool,
-    /// Skip the browser: use this `d` cookie value (or `-` to read it from stdin).
-    #[arg(long, value_name = "XOXD", requires = "workspace")]
+    /// Skip the browser: the `d` cookie itself, `-` to read it from stdin, or a file holding it.
+    /// Stdin and a file keep the cookie out of your shell history.
+    #[arg(long, value_name = "XOXD|-|FILE", requires = "workspace")]
     pub cookie: Option<String>,
     /// Seconds to wait for the login to complete.
     #[arg(long, default_value_t = 300)]
