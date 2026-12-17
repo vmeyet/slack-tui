@@ -44,7 +44,14 @@ slack logout        # forgets the keychain entry, config and cache
 |---|---|
 | `--browser chrome` | Pick the browser: `brave`, `chrome`, `chromium`, `edge`, or a path. |
 | `--profile <dir>` | Reuse a browser profile that is already logged in. |
-| `--cookie -` | Skip the browser and paste a `d` cookie on stdin. |
+| `--cookie -` | Skip the browser and read a `d` cookie on stdin (also takes the value itself or a file). |
+
+If the login fails with `dbsc_cookie_invalid`, the workspace binds each session to the browser that made it, so a cookie taken from Brave, Chrome or Edge works nowhere else.
+Log in to the workspace in Safari or Firefox, copy the `d` cookie from its developer tools (Safari: Web Inspector › Storage › Cookies), then:
+
+```sh
+pbpaste | slack login acme --cookie -
+```
 
 ## TUI
 
